@@ -6,7 +6,7 @@
 		"node": "26.x"
 	},
 	"scripts": {
-		"prepare": "lefthook install",
+		"prepare": "lefthook install || exit 0",
 		"dev": "next dev",
 		"dev:https": "next dev --experimental-https",
 		"build": "next build",
