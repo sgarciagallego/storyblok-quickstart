@@ -1,15 +1,37 @@
 # Storyblok Quickstart: Next.js pages and a blog with live Visual Editor preview
 
-A small Next.js site with Home, About, Blog and Contact pages and three blog posts, all from Storyblok, with live editing in the Visual Editor. An AI assistant created the content model, stories and images through Storyblok's MCP server; [AI.md](AI.md) covers how.
+A small Next.js site with Home, About, Blog and Contact pages and three blog posts, all from Storyblok, with live editing in the Visual Editor.
+
+How fast can you get something real working with Storyblok? From a new space to live editing took under 20 minutes. Does it work with AI tools? An assistant connected to Storyblok's MCP server created the whole content model, the stories and the images, and every call worked first time. The only setup it couldn't do was the Visual Editor's preview URL, which is a space setting.
+
+- [AI.md](AI.md): the prompts that did the most work, and what I changed by hand.
+- [EXPLAINER.md](EXPLAINER.md): how to model content in Storyblok with an AI assistant, for developers new to Storyblok.
+- [FINDINGS.md](FINDINGS.md): where the AI got Storyblok wrong, and what worked well.
+
+The demo is live at [storyblok-quickstart.vercel.app](https://storyblok-quickstart.vercel.app/).
 
 Verified with Next.js 16.5, React 19.3, `@storyblok/react` 8.1.1 and `@storyblok/api-client` 0.15.0.
 
 ## Prerequisites
 
 - Node.js 26 (see `.nvmrc`) and pnpm 12
-- A free [Storyblok](https://www.storyblok.com) account
+- A free [Storyblok](https://www.storyblok.com) account, to build the demo in your own space
 
-## Try it yourself
+## Run it against the demo space
+
+To see the site running locally without creating a space, use the demo space's Public token. It can only read published content, so it's safe to share.
+
+```bash
+git clone https://github.com/sgarciagallego/storyblok-quickstart.git
+cd storyblok-quickstart
+pnpm install
+echo "STORYBLOK_PUBLIC_TOKEN=cerFJmPIQkAkqTogviqOQAtt" > .env.local
+pnpm dev
+```
+
+Open `http://localhost:3000`. Live editing needs your own space, because the Visual Editor only opens spaces you can sign in to.
+
+## Build it in your own space
 
 ### 1. Set up a Storyblok space
 
@@ -74,7 +96,7 @@ In your space, open **Settings → Visual Editor** and set the default environme
 | ------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `STORYBLOK_PUBLIC_TOKEN`  | Yes              | A Public token from Settings → Access Tokens. It reads published stories only, and every visitor's page uses it.                       |
 | `STORYBLOK_PREVIEW_TOKEN` | For live editing | A Preview token from the same place. It reads drafts, and only Visual Editor requests use it. Leave it empty to turn live editing off. |
-| `STORYBLOK_SPACE_ID`      | Yes              | Your space ID, from Settings → Space. Visual Editor requests from any other space are ignored.                                         |
+| `STORYBLOK_SPACE_ID`      | For live editing | Your space ID, from Settings → Space. Visual Editor requests from any other space are ignored.                                         |
 | `STORYBLOK_REGION`        | No               | `eu` (default), `us`, `ca`, `ap` or `cn`: the region your space was created in.                                                        |
 | `SITE_URL`                | No               | The deployed URL, for canonical links. On Vercel it defaults to the production domain, elsewhere to `https://localhost:3000`.          |
 
@@ -125,7 +147,7 @@ Pages render on each request, so a published change appears in production within
 - `src/lib/preview.ts`: checks that a request comes from the Visual Editor for your space.
 - `src/lib/actions.tsx`: the Server Action that re-renders a story during live editing.
 - `src/app/db/storyblok.ts`: fetches one story, or lists the posts, through the Content Delivery API.
-- `src/types/storyblok.ts`: TypeScript types for the blocks, kept in step with the space by hand.
+- `src/types/storyblok.ts`: TypeScript types for the blocks, kept in step with the space by hand. Schema as code (`@storyblok/schema`, pushed with the CLI) would generate them, but it has no MCP equivalent, so this demo models the space over MCP instead.
 
 ## Adding a block
 
