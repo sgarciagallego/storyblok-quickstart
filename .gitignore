@@ -36,3 +36,6 @@ lefthook-local.yml
 
 # next dev --experimental-https
 /certificates
+
+# editor settings
+/.vscode
