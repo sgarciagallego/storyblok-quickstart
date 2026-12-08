@@ -16,9 +16,9 @@ I gave Claude Code the brief as a PDF and pointed it at an empty Next.js foundat
 
 Its answer was that schema as code (`@storyblok/schema`, pushed with the CLI) gives you types and a reproducible space. However, schema as code has no MCP equivalent, so it would skip the part of the brief that tests MCP. As a result, the space is the source of truth, modelled over MCP, and the block types in the repo are written by hand.
 
-### 2. Content model and stories (MCP-connected assistant)
+### 2. First content model and stories (MCP-connected assistant)
 
-After signing in to the MCP server through OAuth, this prompt built the whole space:
+After signing in to the MCP server through OAuth, this prompt built the first version of the space:
 
 > Feel free to choose the theme based on my interests, I enjoy cycling, hiking, retro modding consoles. The space ID is #297106567497316
 
@@ -30,6 +30,22 @@ That was enough because the agreed plan already described the model: a `page` ho
 4. It created and published `Rides`, `Hikes` and `Retro mods`. Then it rewrote `Home` with cards linking to them, using the story UUIDs from the create responses.
 
 The copy is the assistant's own. I gave it the theme and let it write the words.
+
+### 3. A generic site with a blog (MCP-connected assistant)
+
+Once the first version worked, I decided a personal theme was the wrong fit. The developer in the brief never said what they wanted to build, so the demo should look like a starting point for anything. This prompt rebuilt the space and most of the frontend:
+
+> I feel we should change the theme. The developer didn't detail specifics of what site he wanted to build using Storyblok, so we should keep it generic. I want you to create a couple pages with demo text, let's say "Home", "About", "Blog", "Contact", and the blog should hold a listing of a post content type that the Storyblok MCP will create with a few dummy posts. Keep the UI minimal yet functional, and use placeholder images where you find it would better the finished demo. Use https://placehold.co/ for placeholder image generation.
+
+Before writing anything, the assistant set out the new model and asked me to confirm each deletion separately. Then, over MCP, it:
+
+1. Downloaded seven PNGs from placehold.co and uploaded them to the space as assets, so the images go through Storyblok's asset field and CDN, not an outside host.
+2. Created a `post` content type and two new blocks: `text_section` for rich text and `post_list` for a listing. It added an `image` field to `hero` and allowed the new blocks in `page.body`.
+3. Created a `blog` folder with `post` as its default content type, a start page holding the listing, and three posts. The posts explain the demo itself: getting started, how the preview works, and adding a block.
+4. Created `About` and `Contact`, and rebuilt `Home` with a hero image, cards linking to the three sections, and the two newest posts.
+5. Deleted the old theme's three stories and the unused starter blocks (`teaser`, `grid`, `feature`).
+
+The `post_list` block is the interesting part of the frontend. It's an async Server Component that queries the Content Delivery API for `post` stories under `blog/`, sorted by their `date` field. A new post appears on the blog and the home page as soon as it's published, with no code change.
 
 ## What I rewrote by hand, and why
 
@@ -63,6 +79,10 @@ The model remembers `@storyblok/react` 7 (`storyblokInit`, `StoryblokComponent`,
 
 ## Smaller findings
 
+A folder's start page sets its own slug. The assistant sent `index`, and Storyblok saved it as `blog`, with a full slug of `blog/`. The Content Delivery API returns the start page for both `blog` and `blog/`, and Next.js redirects `/blog/` to `/blog` with the query string intact. As a result, the Visual Editor works on the blog page with no special routing.
+
+A number field arrives as a string (`"2"`, not `2`), so `post_list` parses `limit` before using it.
+
 The MCP server has no operation for changing space settings. Pointing the Visual Editor at `https://localhost:3000/` has to happen in the Storyblok UI.
 
 The plugin skill and the MCP server give different advice. The server's instructions say to always call `describe` before running an operation. The skill says to run it directly and only use `search` and `describe` after an error. The assistant followed the skill and every call worked first time, partly because the skill's reference files include the payload shapes.
@@ -75,21 +95,22 @@ Two snippets in the Next.js quickstart are broken. The `defineStoryblokBlocks` e
 
 Going from a new space to live editing in the Visual Editor took under 20 minutes. Most of my own time in that went on two steps in the Storyblok UI: copying the Preview token and setting the preview URL.
 
-| Phase                 | What happened                                                             | Time           |
-| --------------------- | ------------------------------------------------------------------------- | -------------- |
-| Plan                  | Brief read, foundation and previous demo reviewed, plan agreed            | Before 17:21   |
-| 0. MCP setup          | Space created, MCP connected through OAuth, no problems                   | 17:21          |
-| 1a. Model and stories | 3 blocks created, `page` extended, 4 stories published                    | 17:24 to 17:25 |
-| 1b. Frontend          | SDK read, blocks and preview built, Visual Editor working, Lighthouse run | 17:26 to 17:38 |
-| 1c. Docs              | README and `.env.example` written, this file updated throughout           | 17:38 to 17:42 |
+| Phase                 | What happened                                                                                                               | Time           |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| Plan                  | Brief read, foundation and previous demo reviewed, plan agreed                                                              | Before 17:21   |
+| 0. MCP setup          | Space created, MCP connected through OAuth, no problems                                                                     | 17:21          |
+| 1a. Model and stories | 3 blocks created, `page` extended, 4 stories published                                                                      | 17:24 to 17:25 |
+| 1b. Frontend          | SDK read, blocks and preview built, Visual Editor working, Lighthouse run                                                   | 17:26 to 17:38 |
+| 1c. Docs              | README and `.env.example` written, this file updated throughout                                                             | 17:38 to 17:42 |
+| Rework                | Generic theme: 7 images uploaded, `post` type and 2 blocks added, 7 stories created, old content deleted, frontend restyled | 17:56 to 18:20 |
 
 ## Checks
 
-`pnpm check`, `pnpm typecheck` and `pnpm build` all pass. All four stories return 200, an unknown slug returns 404, and the home page cards link to the other three pages.
+`pnpm check`, `pnpm typecheck` and `pnpm build` all pass. Every story returns 200, including all three posts, and an unknown slug returns 404. The home page cards link to About, Blog and Contact.
 
-A request with forged `_storyblok_tk` parameters gets the published page. A real Visual Editor session gets the draft, and the server log shows every edit running the Server Action.
+A request with forged `_storyblok_tk` parameters gets the published page. A real Visual Editor session gets the draft, and the server log shows every edit running the Server Action. After the rework, signed requests to the blog start page, a post and Contact still get the draft.
 
-Lighthouse on the production home page scored 97 for performance and 100 for accessibility, best practices and SEO, with a CLS of 0.
+After the rework, Lighthouse on the production build scored 98 to 99 for performance on Home, Blog and a post, and 100 for accessibility, best practices and SEO, with a CLS of 0 on every page.
 
 ## What I'd do next
 
@@ -97,6 +118,6 @@ The route reads the query string to spot Visual Editor requests. That makes ever
 
 The prompt in the README for recreating the space describes what the assistant did here, but nobody has run it as written against a fresh space yet.
 
-The `image` field and its `next/image` rendering are in place, but no images are uploaded.
+The post list always shows published posts, even inside the Visual Editor, because a block can't tell whether its page is being previewed. Passing the preview state down through `StoryblokBlock` as an extra prop would let editors see draft posts in the listing.
 
 On top of this, I'd add Playwright tests for the routes and the preview check, as in my previous Storyblok demo. I'd also move the header navigation into a Storyblok story so editors can change it.

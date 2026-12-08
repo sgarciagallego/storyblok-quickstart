@@ -1,6 +1,6 @@
-# Trail & Solder: Storyblok + Next.js with live Visual Editor preview
+# Storyblok Quickstart: Next.js pages and a blog with live Visual Editor preview
 
-A small Next.js site whose pages come from Storyblok, with live editing in Storyblok's Visual Editor. The content model and stories were created by an AI assistant through Storyblok's MCP server. [AI.md](AI.md) covers how.
+A small Next.js site with Home, About, Blog and Contact pages and three blog posts, all from Storyblok, with live editing in the Visual Editor. An AI assistant created the content model, stories and images through Storyblok's MCP server; [AI.md](AI.md) covers how.
 
 Verified with Next.js 16.5, React 19.3, `@storyblok/react` 8.1.1 and `@storyblok/api-client` 0.15.0.
 
@@ -13,26 +13,36 @@ Verified with Next.js 16.5, React 19.3, `@storyblok/react` 8.1.1 and `@storyblok
 
 ### 1. Set up a Storyblok space
 
-Create a new space in Storyblok. It needs the content model this site renders:
+Create a new space in Storyblok. The site renders two content types and five blocks:
 
-| Block       | Kind                                     | Fields                                                                                |
-| ----------- | ---------------------------------------- | ------------------------------------------------------------------------------------- |
-| `page`      | Content type (the default one, extended) | `body`: blocks, only `hero` and `card_grid`                                           |
-| `hero`      | Nestable                                 | `headline`: text, required. `intro`: textarea                                         |
-| `card_grid` | Nestable                                 | `headline`: text. `intro`: textarea. `cards`: blocks, only `card`                     |
-| `card`      | Nestable                                 | `title`: text, required. `intro`: textarea. `image`: asset, images. `link`: multilink |
+| Block          | Kind                                     | Fields                                                                                        |
+| -------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `page`         | Content type (the default one, extended) | `body`: blocks, only `hero`, `card_grid`, `text_section` and `post_list`                      |
+| `post`         | Content type                             | `title`: text, required. `date`: date. `excerpt`: textarea. `image`: asset. `body`: rich text |
+| `hero`         | Nestable                                 | `headline`: text, required. `intro`: textarea. `image`: asset                                 |
+| `card_grid`    | Nestable                                 | `headline`: text. `intro`: textarea. `cards`: blocks, only `card`                             |
+| `card`         | Nestable                                 | `title`: text, required. `intro`: textarea. `image`: asset. `link`: multilink                 |
+| `text_section` | Nestable                                 | `headline`: text. `body`: rich text                                                           |
+| `post_list`    | Nestable                                 | `headline`: text. `limit`: number. Lists the newest posts from the `blog` folder              |
 
-The quickest way to create it is how this demo did: ask an AI assistant to build it through [Storyblok's MCP server](https://www.storyblok.com/docs/tooling/mcp-server). Connect your assistant to the server, then paste this prompt with your space ID:
+The stories are `home`, `about` and `contact`, plus a `blog` folder. The folder's start page holds a `post_list`, and each post in it is a `post` story.
+
+The quickest way to create all of this is how this demo did: ask an AI assistant to build it through [Storyblok's MCP server](https://www.storyblok.com/docs/tooling/mcp-server). Connect your assistant to the server, then paste this prompt with your space ID:
 
 ```text
-In Storyblok space <your space ID>, create a content model with nestable blocks
-`card` (title: text, required; intro: textarea; image: asset, images only;
-link: multilink), `card_grid` (headline: text; intro: textarea; cards: bloks,
-only `card`) and `hero` (headline: text, required; intro: textarea). Then
-restrict the default `page` content type's `body` field to `hero` and
-`card_grid`, keeping its existing field. Then create and publish four stories
-(home, rides, hikes, retro-mods), each with a hero and a card grid of three
-cards, and make the home page's cards link to the other three stories.
+In Storyblok space <your space ID>, create this content model: a `post` content
+type (title: text, required; date: date only; excerpt: textarea; image: asset,
+images; body: richtext), and nestable blocks `card` (title: text, required;
+intro: textarea; image: asset, images; link: multilink), `card_grid` (headline:
+text; intro: textarea; cards: bloks, only `card`), `hero` (headline: text,
+required; intro: textarea; image: asset, images), `text_section` (headline:
+text; body: richtext) and `post_list` (headline: text; limit: number). Restrict
+the default `page` content type's `body` field to `hero`, `card_grid`,
+`text_section` and `post_list`, keeping its existing field. Then create and
+publish: `home` (hero, a card grid linking to About, Blog and Contact, and a
+post list limited to 2), `about` and `contact` (hero and text sections), a
+`blog` folder whose start page has a hero and a post list, and three `post`
+stories in that folder with demo text, dates and placeholder images.
 ```
 
 You can also build the same blocks by hand in the Block Library.
@@ -87,10 +97,11 @@ Visitors always see the published version of a story. When the Visual Editor ope
 
 - `src/app/[[...slug]]/page.tsx`: one route for every story. It picks draft or published and turns on live editing.
 - `src/lib/storyblok.tsx`: the block registry. Each Storyblok block name maps to the component that renders it.
-- `src/components/`: one component per block (`page`, `hero`, `card_grid`, `card`), plus the site header.
+- `src/components/`: one component per block and content type, plus the site header and the post cards the post list builds.
+- `src/components/organisms/post-list/index.tsx`: a block that fetches its own data, the newest posts from the `blog` folder.
 - `src/lib/preview.ts`: checks that a request comes from the Visual Editor for your space.
 - `src/lib/actions.tsx`: the Server Action that re-renders a story during live editing.
-- `src/app/db/storyblok.ts`: fetches stories through the Content Delivery API.
+- `src/app/db/storyblok.ts`: fetches one story, or lists the posts, through the Content Delivery API.
 - `src/types/storyblok.ts`: TypeScript types for the blocks, kept in step with the space by hand.
 
 ## Adding a block
