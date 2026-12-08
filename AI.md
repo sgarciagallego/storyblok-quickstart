@@ -85,7 +85,7 @@ A folder's start page sets its own slug. The assistant sent `index`, and Storybl
 
 A number field arrives as a string (`"2"`, not `2`), so `post_list` parses `limit` before using it.
 
-The MCP server has no operation for changing space settings. Pointing the Visual Editor at `https://localhost:3000/` has to happen in the Storyblok UI.
+The MCP server has no operation for changing space settings. Pointing the Visual Editor at `https://localhost:3000/`, and later adding the Vercel preview URL, had to happen in the Storyblok UI. The assistant could read the settings back through `getSpace`, though, which confirmed each change landed.
 
 The plugin skill and the MCP server give different advice. The server's instructions say to always call `describe` before running an operation. The skill says to run it directly and only use `search` and `describe` after an error. The assistant followed the skill and every call worked first time, partly because the skill's reference files include the payload shapes.
 
@@ -105,6 +105,7 @@ Going from a new space to live editing in the Visual Editor took under 20 minute
 | 1b. Frontend          | SDK read, blocks and preview built, Visual Editor working, Lighthouse run                                                   | 17:26 to 17:38 |
 | 1c. Docs              | README and `.env.example` written, this file updated throughout                                                             | 17:38 to 17:42 |
 | Rework                | Generic theme: 7 images uploaded, `post` type and 2 blocks added, 7 stories created, old content deleted, frontend restyled | 17:56 to 18:20 |
+| Deploy                | Public and Preview tokens split, draft post added, deployed to Vercel as two environments                                   | 18:20 to 18:38 |
 
 ## Checks
 
@@ -115,6 +116,10 @@ A request with forged `_storyblok_tk` parameters gets the published page. A real
 After the token split, the Public token returns 200 for published content and 401 for a draft request, so it can't read drafts even when asked. The space has one unpublished post, "This post is a draft". It appears in the listing on Home and Blog only for a signed editor request. Visitors and forged requests don't see it, and its own page is a 404 for visitors. With the Preview token left empty, every page still serves, and a correctly signed editor link gets the published page.
 
 For deploying to Vercel, a production server started with `VERCEL_ENV=preview` sends `noindex, nofollow`, and its canonical links point at `VERCEL_PROJECT_PRODUCTION_URL`. Without those variables, neither tag changes.
+
+The demo is deployed on Vercel as two environments. [Production](https://storyblok-quickstart.vercel.app/) holds only the Public token. [Preview](https://storyblok-quickstart-git-preview-sgarciagallegos-projects.vercel.app/) is the `preview` branch and holds both tokens. On both, visitors and forged editor links never see the draft post, and its page is a 404. A signed editor link gets the draft and editable markers on Preview, but the published page on Production, because Production can't read drafts. Only Preview sends `noindex`, and both point canonical links at the production domain. I added the Preview URL in Storyblok's Visual Editor settings and checked live editing there myself. The assistant suggested also adding `https://localhost:3000/` as a named preview URL, but I left it out, because the default location already appears in the editor's menu.
+
+The first Preview URL I copied from Vercel had a deployment hash in it. That address points at one build, so it goes stale after the next push. The assistant caught it and pointed me at the branch URL, which always serves the latest build of `preview`. On top of this, the `preview` branch didn't deploy at first, because I pushed it before importing the project into Vercel. An empty commit to the branch triggered the first build.
 
 After the rework, Lighthouse on the production build scored 98 to 99 for performance on Home, Blog and a post, and 100 for accessibility, best practices and SEO, with a CLS of 0 on every page.
 
