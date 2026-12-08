@@ -95,7 +95,7 @@ Two snippets in the Next.js quickstart are broken. The `defineStoryblokBlocks` e
 
 ## Timeline
 
-Going from a new space to live editing in the Visual Editor took under 20 minutes. Most of my own time in that went on two steps in the Storyblok UI: copying the Preview token and setting the preview URL.
+The build took about 1 hour 18 minutes, from 17:21 to 18:39, plus planning beforehand. Going from a new space to live editing in the Visual Editor took under 20 minutes. Most of my own time in that went on two steps in the Storyblok UI: copying the Preview token and setting the preview URL.
 
 | Phase                 | What happened                                                                                                               | Time           |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------- |
