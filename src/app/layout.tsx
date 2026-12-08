@@ -4,9 +4,28 @@ import type { Metadata } from 'next';
 
 import SiteHeader from '@/components/organisms/site-header';
 
+/*
+ * The site's public address, for canonical links. `SITE_URL` wins when it's
+ * set. On Vercel, every deployment knows the production domain through
+ * `VERCEL_PROJECT_PRODUCTION_URL`, so a preview deployment still points search
+ * engines at the live site.
+ */
+const siteUrl =
+	process.env.SITE_URL ||
+	(process.env.VERCEL_PROJECT_PRODUCTION_URL &&
+		`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+	'https://localhost:3000';
+
 export const metadata: Metadata = {
 	// Turns relative URLs in metadata, like the canonical link, into full ones.
-	metadataBase: new URL(process.env.SITE_URL || 'https://localhost:3000'),
+	metadataBase: new URL(siteUrl),
+	/*
+	 * Vercel preview deployments are for editors working in the Visual Editor,
+	 * so keep them out of search results. Production is indexed as normal.
+	 */
+	...(process.env.VERCEL_ENV === 'preview' && {
+		robots: { index: false, follow: false },
+	}),
 	title: {
 		template: '%s | Storyblok Quickstart',
 		default: 'Storyblok Quickstart',
