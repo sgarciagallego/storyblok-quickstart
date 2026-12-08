@@ -45,3 +45,31 @@ export async function getStory(slug: string, version: 'draft' | 'published') {
 
 	return data.story;
 }
+
+/**
+ * Lists the posts in the `blog` folder, newest first by their `date` field.
+ * Always the published versions: the post list is a block on a page, and a
+ * block can't tell whether the page is open in the Visual Editor.
+ *
+ * `limit` caps how many come back. Without it, the first 100 posts are
+ * returned, the most the API sends in one page.
+ */
+export async function listPosts(limit?: number) {
+	const { data, error } = await apiClient.stories.list({
+		query: {
+			version: 'published',
+			starts_with: 'blog/',
+			content_type: 'post',
+			sort_by: 'content.date:desc',
+			per_page: limit ?? 100,
+		},
+	});
+
+	if (error || !data) {
+		throw new Error("Couldn't list the posts in the blog folder.", {
+			cause: error,
+		});
+	}
+
+	return data.stories;
+}

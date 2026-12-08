@@ -4,33 +4,29 @@
  * editors need to change it.
  */
 
+import NavLink from '@/components/atoms/nav-link';
+
 const links = [
-	{ href: '/rides', label: 'Rides' },
-	{ href: '/hikes', label: 'Hikes' },
-	{ href: '/retro-mods', label: 'Retro mods' },
+	{ href: '/about', label: 'About' },
+	{ href: '/blog', label: 'Blog' },
+	{ href: '/contact', label: 'Contact' },
 ];
 
 /**
- * The site name and main navigation. Plain <a> links, like the cards, so
- * moving between pages keeps the Visual Editor's live editing working.
+ * The site name and main navigation.
  */
 export default function SiteHeader() {
 	return (
-		<header className="border-ink bg-paper-raised border-b-2">
+		<header className="border-line border-b">
 			<div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-				<a href="/" className="text-lg font-bold tracking-tight">
-					Trail &amp; Solder
+				<a href="/" className="font-semibold tracking-tight">
+					Storyblok Quickstart
 				</a>
 				<nav aria-label="Main">
 					<ul className="flex flex-wrap gap-x-6 gap-y-2">
 						{links.map(link => (
 							<li key={link.href}>
-								<a
-									href={link.href}
-									className="underline-offset-4 hover:underline"
-								>
-									{link.label}
-								</a>
+								<NavLink href={link.href}>{link.label}</NavLink>
 							</li>
 						))}
 					</ul>

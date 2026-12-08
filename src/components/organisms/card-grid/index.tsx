@@ -20,14 +20,11 @@ export default function CardGrid({
 		<section
 			{...editable}
 			aria-labelledby={block.headline ? headingId : undefined}
-			className="py-16"
+			className="border-line border-b py-12"
 		>
 			<div className="mx-auto max-w-5xl px-6">
 				{block.headline && (
-					<h2
-						id={headingId}
-						className="text-2xl font-bold sm:text-3xl"
-					>
+					<h2 id={headingId} className="text-2xl font-semibold">
 						{block.headline}
 					</h2>
 				)}
@@ -36,7 +33,7 @@ export default function CardGrid({
 						{block.intro}
 					</p>
 				)}
-				<ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+				<ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 					{block.cards?.map(card => (
 						<li key={card._uid} className="flex">
 							<StoryblokBlock block={card} />

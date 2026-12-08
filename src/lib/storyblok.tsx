@@ -10,6 +10,9 @@ import Card from '@/components/molecules/card';
 import CardGrid from '@/components/organisms/card-grid';
 import Hero from '@/components/organisms/hero';
 import Page from '@/components/organisms/page';
+import Post from '@/components/organisms/post';
+import PostList from '@/components/organisms/post-list';
+import TextSection from '@/components/organisms/text-section';
 
 /*
  * The components import `StoryblokBlock` back from this file to render their
@@ -18,9 +21,14 @@ import Page from '@/components/organisms/page';
  */
 export const { StoryblokBlock } = defineStoryblokBlocks(() => ({
 	components: {
+		// Content types: one per story.
 		page: Page,
+		post: Post,
+		// Blocks that go inside a page's body.
 		hero: Hero,
 		card_grid: CardGrid,
 		card: Card,
+		text_section: TextSection,
+		post_list: PostList,
 	},
 }));

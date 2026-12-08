@@ -1,5 +1,5 @@
 /*
- * One route for every story in the space. `[[...slug]]` matches `/`, `/rides`
+ * One route for every story in the space. `[[...slug]]` matches `/`, `/about`
  * and `/any/nested/path`, and the path is the story's slug in Storyblok.
  */
 
@@ -27,9 +27,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const slug = toSlug((await params).slug);
 	const story = await getStory(slug, 'published');
 
+	// Posts have an excerpt written for listings, which suits search results too.
+	const excerpt = (story?.content as { excerpt?: string } | undefined)
+		?.excerpt;
+
 	return {
 		// The home page uses the site name from the layout on its own.
 		...(story && slug !== 'home' && { title: story.name }),
+		...(excerpt && { description: excerpt }),
 		// `/home` and `/` are the same page, so search engines get one URL.
 		alternates: { canonical: slug === 'home' ? '/' : `/${slug}` },
 	};

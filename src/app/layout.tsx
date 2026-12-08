@@ -8,11 +8,11 @@ export const metadata: Metadata = {
 	// Turns relative URLs in metadata, like the canonical link, into full ones.
 	metadataBase: new URL(process.env.SITE_URL || 'https://localhost:3000'),
 	title: {
-		template: '%s | Trail & Solder',
-		default: 'Trail & Solder',
+		template: '%s | Storyblok Quickstart',
+		default: 'Storyblok Quickstart',
 	},
 	description:
-		'A Storyblok and Next.js demo: a weekend log of rides, hikes and retro console mods.',
+		'A Next.js site whose pages and blog posts come from Storyblok, with live Visual Editor preview.',
 };
 
 export default function RootLayout({
@@ -26,7 +26,7 @@ export default function RootLayout({
 				{/* The first thing a keyboard user tabs to: it skips the navigation. */}
 				<a
 					href="#main"
-					className="focus:bg-paper-raised sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-10 focus:px-4 focus:py-2"
+					className="focus:bg-page sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-10 focus:px-4 focus:py-2"
 				>
 					Skip to content
 				</a>
@@ -35,7 +35,7 @@ export default function RootLayout({
 				<main id="main" className="flex-1">
 					{children}
 				</main>
-				<footer className="border-ink border-t-2 py-8">
+				<footer className="border-line border-t py-8">
 					<p className="text-ink-muted mx-auto max-w-5xl px-6 text-sm">
 						Content managed in Storyblok. Built with Next.js.
 					</p>

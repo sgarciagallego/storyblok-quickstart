@@ -5,7 +5,8 @@ import type { LinkField } from '@/types/storyblok';
  * left it empty.
  *
  * Links to stories use `cached_url`, the story's full slug at the time the
- * link was saved. The `home` story lives at `/`, so it's mapped there.
+ * link was saved. The `home` story lives at `/`, so it's mapped there. A
+ * folder's start page has a trailing slash (`blog/`), which is dropped.
  */
 export default function linkHref(link?: LinkField) {
 	if (!link) {
@@ -17,7 +18,9 @@ export default function linkHref(link?: LinkField) {
 			return undefined;
 		}
 
-		return link.cached_url === 'home' ? '/' : `/${link.cached_url}`;
+		const slug = link.cached_url.replace(/\/$/, '');
+
+		return slug === 'home' ? '/' : `/${slug}`;
 	}
 
 	return link.url || undefined;

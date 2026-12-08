@@ -4,7 +4,10 @@
  * here too: nothing checks the two stay in step.
  */
 
-import type { StoryblokBlockData } from '@storyblok/react';
+import type {
+	StoryblokBlockData,
+	StoryblokRichTextDoc,
+} from '@storyblok/react';
 
 /**
  * An asset field. Storyblok stores the whole asset object, not a URL: the
@@ -45,9 +48,33 @@ export type CardGridBlock = {
 export type HeroBlock = {
 	headline: string;
 	intro?: string;
+	image?: AssetField;
+};
+
+export type TextSectionBlock = {
+	headline?: string;
+	body?: StoryblokRichTextDoc;
+};
+
+export type PostListBlock = {
+	headline?: string;
+	// Number fields arrive as strings, so this is parsed before use.
+	limit?: string;
 };
 
 export type PageBlock = {
-	// The schema allows `hero` and `card_grid` here.
+	// The schema allows `hero`, `card_grid`, `text_section` and `post_list`.
 	body?: StoryblokBlockData[];
+};
+
+/**
+ * The `post` content type: each story in the `blog` folder is one. `date` is
+ * a date field, which Storyblok stores as `YYYY-MM-DD HH:mm`.
+ */
+export type PostBlock = {
+	title: string;
+	date?: string;
+	excerpt?: string;
+	image?: AssetField;
+	body?: StoryblokRichTextDoc;
 };

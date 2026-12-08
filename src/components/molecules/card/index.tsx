@@ -19,7 +19,7 @@ export default function Card({
 	return (
 		<article
 			{...editable}
-			className="border-ink bg-paper-raised relative flex w-full flex-col overflow-hidden rounded-lg border-2 shadow-[4px_4px_0_var(--color-ink)] transition-transform focus-within:-translate-y-1 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+			className="border-line bg-page hover:border-ink-muted relative flex w-full flex-col overflow-hidden rounded-lg border transition-colors"
 		>
 			{/* An empty asset field still sends an object, so check `filename`. */}
 			{block.image?.filename && (
@@ -29,11 +29,11 @@ export default function Card({
 					width={640}
 					height={360}
 					sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
-					className="border-ink aspect-video w-full border-b-2 object-cover"
+					className="border-line aspect-video w-full border-b object-cover"
 				/>
 			)}
 			<div className="flex flex-1 flex-col gap-2 p-5">
-				<h3 className="text-xl font-bold">
+				<h3 className="text-lg font-semibold">
 					{href ? (
 						/*
 						 * A plain <a>, not next/link. Client-side navigation drops the
@@ -44,7 +44,7 @@ export default function Card({
 						<a
 							href={href}
 							{...(isExternal && { rel: 'noopener noreferrer' })}
-							className="focus-visible:after:outline-accent after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-4 focus-visible:after:outline-offset-4"
+							className="focus-visible:after:outline-accent after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-2"
 						>
 							{block.title}
 						</a>
