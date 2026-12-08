@@ -33,3 +33,6 @@ next-env.d.ts
 # lefthook
 lefthook-local.yml
 .lefthook-local/
+
+# next dev --experimental-https
+/certificates

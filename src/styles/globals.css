@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/*
+ * The design tokens. Every colour in the components comes from here, so a
+ * re-theme is a change to this block only. Ink on paper passes WCAG AA
+ * contrast at every text size, and so does the accent.
+ */
+@theme {
+	--color-paper: #f5f1e8;
+	--color-paper-raised: #fffdf8;
+	--color-ink: #1d1c1a;
+	--color-ink-muted: #4a4741;
+	--color-accent: #1f6b4a;
+
+	--font-sans:
+		ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+	@apply bg-paper font-sans text-ink antialiased;
+}
+
+/* Keyboard focus is always visible, in the accent colour. */
+:focus-visible {
+	@apply outline-4 outline-accent outline-offset-2;
+}
