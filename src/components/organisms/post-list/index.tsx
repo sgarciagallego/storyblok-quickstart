@@ -3,7 +3,7 @@ import { useId } from 'react';
 
 import { listPosts } from '@/app/db/storyblok';
 import PostCard from '@/components/molecules/post-card';
-import type { PostBlock, PostListBlock } from '@/types/storyblok';
+import type { BlockProps, PostBlock, PostListBlock } from '@/types/storyblok';
 
 /**
  * Lists the newest posts from the `blog` folder. Editors place this block and
@@ -11,14 +11,19 @@ import type { PostBlock, PostListBlock } from '@/types/storyblok';
  * Delivery API, so a new post appears here as soon as it's published.
  *
  * It's an async Server Component: it fetches while the page renders on the
- * server, and no fetching code reaches the browser.
+ * server, and no fetching code reaches the browser. Inside the Visual Editor
+ * (`preview`), it lists draft posts too.
  */
 export default async function PostList({
 	block,
 	editable,
-}: StoryblokBlockComponentProps<PostListBlock>) {
+	preview,
+}: StoryblokBlockComponentProps<PostListBlock, BlockProps>) {
 	const limit = Number.parseInt(block.limit ?? '', 10);
-	const posts = await listPosts(limit > 0 ? limit : undefined);
+	const posts = await listPosts(
+		preview ? 'draft' : 'published',
+		limit > 0 ? limit : undefined
+	);
 
 	return <PostListView block={block} editable={editable} posts={posts} />;
 }

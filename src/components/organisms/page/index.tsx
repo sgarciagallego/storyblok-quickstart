@@ -1,7 +1,7 @@
 import type { StoryblokBlockComponentProps } from '@storyblok/react';
 
 import { StoryblokBlock } from '@/lib/storyblok';
-import type { PageBlock } from '@/types/storyblok';
+import type { BlockProps, PageBlock } from '@/types/storyblok';
 
 /**
  * The `page` content type: every story in this space is one. It renders each
@@ -11,11 +11,16 @@ import type { PageBlock } from '@/types/storyblok';
 export default function Page({
 	block,
 	editable,
-}: StoryblokBlockComponentProps<PageBlock>) {
+	preview,
+}: StoryblokBlockComponentProps<PageBlock, BlockProps>) {
 	return (
 		<div {...editable}>
 			{block.body?.map(nested => (
-				<StoryblokBlock key={nested._uid} block={nested} />
+				<StoryblokBlock
+					key={nested._uid}
+					block={nested}
+					preview={preview}
+				/>
 			))}
 		</div>
 	);

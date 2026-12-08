@@ -22,5 +22,5 @@ export async function renderContent(
 		throw new Error('Live preview only runs inside the Visual Editor.');
 	}
 
-	return <StoryblokBlock block={story.content} />;
+	return <StoryblokBlock block={story.content} preview />;
 }

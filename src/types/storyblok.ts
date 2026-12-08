@@ -10,6 +10,16 @@ import type {
 } from '@storyblok/react';
 
 /**
+ * Props every block receives on top of `block` and `editable`. `preview` is
+ * true inside the Visual Editor, so a block that fetches its own data, like the
+ * post list, knows to fetch drafts too. Blocks that render nested blocks pass
+ * it on.
+ */
+export type BlockProps = {
+	preview: boolean;
+};
+
+/**
  * An asset field. Storyblok stores the whole asset object, not a URL: the
  * image itself is at `filename`, and the alt text an editor wrote is at `alt`.
  * An empty asset field still arrives as an object, with an empty `filename`.

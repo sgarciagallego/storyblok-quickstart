@@ -69,6 +69,6 @@ export default async function StoryPage({ params, searchParams }: Props) {
 			renderContent={renderContent.bind(null, previewParams(query))}
 		/>
 	) : (
-		<StoryblokBlock block={story.content} />
+		<StoryblokBlock block={story.content} preview={false} />
 	);
 }

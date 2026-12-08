@@ -2,7 +2,7 @@ import type { StoryblokBlockComponentProps } from '@storyblok/react';
 import { useId } from 'react';
 
 import { StoryblokBlock } from '@/lib/storyblok';
-import type { CardGridBlock } from '@/types/storyblok';
+import type { BlockProps, CardGridBlock } from '@/types/storyblok';
 
 /**
  * A headed list of cards: the nested component in this demo. The `cards`
@@ -12,7 +12,8 @@ import type { CardGridBlock } from '@/types/storyblok';
 export default function CardGrid({
 	block,
 	editable,
-}: StoryblokBlockComponentProps<CardGridBlock>) {
+	preview,
+}: StoryblokBlockComponentProps<CardGridBlock, BlockProps>) {
 	// Names the section after its headline, for screen reader landmarks.
 	const headingId = useId();
 
@@ -36,7 +37,7 @@ export default function CardGrid({
 				<ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 					{block.cards?.map(card => (
 						<li key={card._uid} className="flex">
-							<StoryblokBlock block={card} />
+							<StoryblokBlock block={card} preview={preview} />
 						</li>
 					))}
 				</ul>

@@ -13,13 +13,18 @@ import Page from '@/components/organisms/page';
 import Post from '@/components/organisms/post';
 import PostList from '@/components/organisms/post-list';
 import TextSection from '@/components/organisms/text-section';
+import type { BlockProps } from '@/types/storyblok';
 
 /*
  * The components import `StoryblokBlock` back from this file to render their
  * nested blocks. That circular import is safe because the function below only
  * runs on the first render, once every module has loaded.
  */
-export const { StoryblokBlock } = defineStoryblokBlocks(() => ({
+/*
+ * The type argument makes `preview` a required prop on every `StoryblokBlock`,
+ * so TypeScript catches a nested block that forgets to pass it on.
+ */
+export const { StoryblokBlock } = defineStoryblokBlocks<BlockProps>(() => ({
 	components: {
 		// Content types: one per story.
 		page: Page,

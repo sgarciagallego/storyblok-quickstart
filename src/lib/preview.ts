@@ -35,7 +35,7 @@ export function isPreviewRequest(params: SearchParams) {
 	const spaceId = read(params, '_storyblok_tk[space_id]');
 	const timestamp = read(params, '_storyblok_tk[timestamp]');
 	const token = read(params, '_storyblok_tk[token]');
-	const previewToken = process.env.STORYBLOK_DELIVERY_API_TOKEN;
+	const previewToken = process.env.STORYBLOK_PREVIEW_TOKEN;
 
 	if (!spaceId || !timestamp || !token || !previewToken) {
 		return false;
