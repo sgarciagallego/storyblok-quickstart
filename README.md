@@ -76,7 +76,7 @@ In your space, open **Settings → Visual Editor** and set the default environme
 | `STORYBLOK_PREVIEW_TOKEN` | For live editing | A Preview token from the same place. It reads drafts, and only Visual Editor requests use it. Leave it empty to turn live editing off. |
 | `STORYBLOK_SPACE_ID`      | Yes              | Your space ID, from Settings → Space. Visual Editor requests from any other space are ignored.                                         |
 | `STORYBLOK_REGION`        | No               | `eu` (default), `us`, `ca`, `ap` or `cn`: the region your space was created in.                                                        |
-| `SITE_URL`                | No               | The deployed URL, for canonical links. Defaults to `https://localhost:3000`.                                                           |
+| `SITE_URL`                | No               | The deployed URL, for canonical links. On Vercel it defaults to the production domain, elsewhere to `https://localhost:3000`.          |
 
 The app never needs a personal access token. Keep yours out of `.env.local`.
 
@@ -85,6 +85,26 @@ The app never needs a personal access token. Keep yours out of `.env.local`.
 Visitors always see the published version of a story, fetched with the Public token, which can't read drafts at all. When the Visual Editor opens a page, it adds signed `_storyblok_tk` parameters to the URL. If they check out against your Preview token, the page fetches the draft with that token instead and wraps it in `StoryblokPreview`, which re-renders the blocks on the server each time you change a field. A visitor who adds `?_storyblok` to a URL by hand still gets the published page.
 
 The page passes the result of that check to every block as a `preview` prop. The post list uses it to include draft posts inside the Visual Editor, so editors see a new post in the listing before they publish it. The demo space has one unpublished post, "This post is a draft", to show this: open Home or Blog in the Visual Editor and it's in the listing, while visitors don't see it.
+
+## Deploying to Vercel
+
+Vercel builds this repo with no extra configuration. To show the difference between the two tokens, give its two environments different variables, under Settings → Environment Variables:
+
+| Vercel environment | Variables                                                          | What it serves                                                                                                  |
+| ------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Production         | `STORYBLOK_PUBLIC_TOKEN`, `STORYBLOK_SPACE_ID`, `STORYBLOK_REGION` | The live site. Published content only, and no live editing, because the deployment never holds a Preview token. |
+| Preview            | The same, plus `STORYBLOK_PREVIEW_TOKEN`                           | The editing site, for the Visual Editor. Drafts and live editing work here.                                     |
+
+Then:
+
+1. Import the repo into Vercel and add the variables to each environment.
+2. Push a branch called `preview`. Vercel deploys it to the Preview environment at a URL that stays the same between deployments: `<project>-git-preview-<team>.vercel.app`. Merge `main` into `preview` whenever you want the editing site to catch up.
+3. In Settings → Deployment Protection, turn off Vercel Authentication for preview deployments. Otherwise Vercel's sign-in page loads inside the Visual Editor instead of your site.
+4. In Storyblok, open Settings → Visual Editor and add the `preview` branch URL as a preview URL, next to `https://localhost:3000/`. Editors switch between the two from the Visual Editor's environment menu.
+
+Preview deployments send a `noindex` tag, so search engines only index production. Canonical links point at the production domain automatically, through Vercel's `VERCEL_PROJECT_PRODUCTION_URL`, so `SITE_URL` is only needed for a custom domain.
+
+Pages render on each request, so a published change appears in production within about a minute, when the in-memory cache expires. You don't need a rebuild or a webhook.
 
 ## Scripts
 

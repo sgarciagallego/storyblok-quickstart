@@ -114,6 +114,8 @@ A request with forged `_storyblok_tk` parameters gets the published page. A real
 
 After the token split, the Public token returns 200 for published content and 401 for a draft request, so it can't read drafts even when asked. The space has one unpublished post, "This post is a draft". It appears in the listing on Home and Blog only for a signed editor request. Visitors and forged requests don't see it, and its own page is a 404 for visitors. With the Preview token left empty, every page still serves, and a correctly signed editor link gets the published page.
 
+For deploying to Vercel, a production server started with `VERCEL_ENV=preview` sends `noindex, nofollow`, and its canonical links point at `VERCEL_PROJECT_PRODUCTION_URL`. Without those variables, neither tag changes.
+
 After the rework, Lighthouse on the production build scored 98 to 99 for performance on Home, Blog and a post, and 100 for accessibility, best practices and SEO, with a CLS of 0 on every page.
 
 ## What I'd do next
