@@ -40,7 +40,7 @@ You can also build the same blocks by hand in the Block Library.
 ### 2. Configure and run
 
 ```bash
-git clone <this repo's URL>
+git clone https://github.com/sgarciagallego/storyblok-quickstart.git
 cd storyblok-quickstart
 pnpm install
 cp .env.example .env.local
