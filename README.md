@@ -70,18 +70,21 @@ In your space, open **Settings → Visual Editor** and set the default environme
 
 ## Configuration
 
-| Variable                       | Required | What it's for                                                                                  |
-| ------------------------------ | -------- | ---------------------------------------------------------------------------------------------- |
-| `STORYBLOK_DELIVERY_API_TOKEN` | Yes      | A Preview token from Settings → Access Tokens. It reads drafts, which the Visual Editor needs. |
-| `STORYBLOK_SPACE_ID`           | Yes      | Your space ID, from Settings → Space. Visual Editor requests from any other space are ignored. |
-| `STORYBLOK_REGION`             | No       | `eu` (default), `us`, `ca`, `ap` or `cn`: the region your space was created in.                |
-| `SITE_URL`                     | No       | The deployed URL, for canonical links. Defaults to `https://localhost:3000`.                   |
+| Variable                  | Required         | What it's for                                                                                                                          |
+| ------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `STORYBLOK_PUBLIC_TOKEN`  | Yes              | A Public token from Settings → Access Tokens. It reads published stories only, and every visitor's page uses it.                       |
+| `STORYBLOK_PREVIEW_TOKEN` | For live editing | A Preview token from the same place. It reads drafts, and only Visual Editor requests use it. Leave it empty to turn live editing off. |
+| `STORYBLOK_SPACE_ID`      | Yes              | Your space ID, from Settings → Space. Visual Editor requests from any other space are ignored.                                         |
+| `STORYBLOK_REGION`        | No               | `eu` (default), `us`, `ca`, `ap` or `cn`: the region your space was created in.                                                        |
+| `SITE_URL`                | No               | The deployed URL, for canonical links. Defaults to `https://localhost:3000`.                                                           |
 
 The app never needs a personal access token. Keep yours out of `.env.local`.
 
 ## How preview works
 
-Visitors always see the published version of a story. When the Visual Editor opens a page, it adds signed `_storyblok_tk` parameters to the URL. If they check out against your Preview token, the page fetches the draft instead and wraps it in `StoryblokPreview`, which re-renders the blocks on the server each time you change a field. A visitor who adds `?_storyblok` to a URL by hand still gets the published page.
+Visitors always see the published version of a story, fetched with the Public token, which can't read drafts at all. When the Visual Editor opens a page, it adds signed `_storyblok_tk` parameters to the URL. If they check out against your Preview token, the page fetches the draft with that token instead and wraps it in `StoryblokPreview`, which re-renders the blocks on the server each time you change a field. A visitor who adds `?_storyblok` to a URL by hand still gets the published page.
+
+The page passes the result of that check to every block as a `preview` prop. The post list uses it to include draft posts inside the Visual Editor, so editors see a new post in the listing before they publish it. The demo space has one unpublished post, "This post is a draft", to show this: open Home or Blog in the Visual Editor and it's in the listing, while visitors don't see it.
 
 ## Scripts
 

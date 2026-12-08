@@ -57,6 +57,8 @@ The Next.js quickstart and its Visual Preview page hard-code `version: 'draft'`,
 
 The SDK warns that `renderContent` is a public Server Action and suggests Next.js draft mode to protect it. Draft mode needs an API route in the preview URL, and the docs don't say how Storyblok adds its own query parameters to a preview URL that already has a query string. So the page binds the signed token to the action, and the action checks it again on every call.
 
+The docs use one access token for everything. This demo uses two. A Public token, which can only read published content, fetches every visitor's page, so even a bug that asked for drafts couldn't get them. The Preview token is only used for requests that pass the editor check. My first idea was to show draft posts in the listing whenever a Preview token was configured. The assistant pointed out that every visitor would then see unpublished posts, so the listing follows the editor check instead, passed to every block as a typed `preview` prop.
+
 Links are plain `<a>` tags, not `next/link`. The SDK reference says client-side navigation drops the Visual Editor's URL parameters and stops live editing. With four pages, full page loads cost very little.
 
 ## Where the AI got Storyblok wrong
@@ -110,6 +112,8 @@ Going from a new space to live editing in the Visual Editor took under 20 minute
 
 A request with forged `_storyblok_tk` parameters gets the published page. A real Visual Editor session gets the draft, and the server log shows every edit running the Server Action. After the rework, signed requests to the blog start page, a post and Contact still get the draft.
 
+After the token split, the Public token returns 200 for published content and 401 for a draft request, so it can't read drafts even when asked. The space has one unpublished post, "This post is a draft". It appears in the listing on Home and Blog only for a signed editor request. Visitors and forged requests don't see it, and its own page is a 404 for visitors. With the Preview token left empty, every page still serves, and a correctly signed editor link gets the published page.
+
 After the rework, Lighthouse on the production build scored 98 to 99 for performance on Home, Blog and a post, and 100 for accessibility, best practices and SEO, with a CLS of 0 on every page.
 
 ## What I'd do next
@@ -118,6 +122,6 @@ The route reads the query string to spot Visual Editor requests. That makes ever
 
 The prompt in the README for recreating the space describes what the assistant did here, but nobody has run it as written against a fresh space yet.
 
-The post list always shows published posts, even inside the Visual Editor, because a block can't tell whether its page is being previewed. Passing the preview state down through `StoryblokBlock` as an extra prop would let editors see draft posts in the listing.
+Redirects managed in Storyblok, for a developer moving an existing site across. Storyblok's [redirects tutorial](https://www.storyblok.com/tp/managing-redirects-with-a-headless-cms) (August 2023, Astro) builds them into the framework config at build time, so every change needs a rebuild. For this app I'd add a `config` content type holding `redirect` blocks, each with a `source` path, a `target` link and a permanent or temporary choice. A link field also accepts external URLs, unlike the tutorial's story picker. I'd apply the redirects at runtime in `proxy.ts`, reading the published config story with a short cache, so editors' changes take effect within a minute without a rebuild. The catch-all route would return a 404 for the config story, so it never renders as a page. I left this out to stay near the two-hour budget.
 
 On top of this, I'd add Playwright tests for the routes and the preview check, as in my previous Storyblok demo. I'd also move the header navigation into a Storyblok story so editors can change it.
