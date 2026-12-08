@@ -1,0 +1,28 @@
+{
+	"name": "storyblok-quickstart",
+	"private": true,
+	"packageManager": "pnpm@12.26.0",
+	"engines": {
+		"node": "26.x"
+	},
+	"scripts": {
+		"prepare": "lefthook install",
+		"dev": "next dev",
+		"build": "next build",
+		"start": "next start",
+		"check": "biome check",
+		"fix": "biome check --write"
+	},
+	"dependencies": {
+		"next": "^16.5.1",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.10",
+		"@commitlint/cli": "^21.3.0",
+		"@commitlint/config-conventional": "^21.3.0",
+		"@commitlint/types": "21.2.0",
+		"lefthook": "2.1.14"
+	}
+}
